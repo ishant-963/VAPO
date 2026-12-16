@@ -48,10 +48,10 @@ export default function MediaDetailPage() {
     }
   };
 
-  // Find linked characters
-  const characters = contentService.getAllCharacters().filter(c =>
-    media.characterIds?.includes(c.id) || c.universeId === media.universeId
-  ).slice(0, 3);
+  // Find linked characters (respect explicit characterIds array when provided)
+  const characters = Array.isArray(media.characterIds)
+    ? contentService.getAllCharacters().filter((c) => media.characterIds.includes(c.id))
+    : contentService.getAllCharacters().filter((c) => c.universeId === media.universeId).slice(0, 3);
 
   const infoboxFields = [
     { label: "Universe", value: media.universeName },

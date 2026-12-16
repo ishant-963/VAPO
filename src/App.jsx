@@ -20,6 +20,7 @@ import "./App.css";
  */
 export default function App() {
   const { pathname } = useLocation();
+  const isFullScreenScroll = pathname === "/cyberfiction/scroll";
 
   // Scroll to top on every navigation
   useEffect(() => {
@@ -28,11 +29,11 @@ export default function App() {
 
   return (
     <div className="app-layout">
-      <Navbar />
+      {!isFullScreenScroll && <Navbar />}
       <main className="app-main-content">
         <Outlet />
       </main>
-      <Footer />
+      {!isFullScreenScroll && <Footer />}
       <SearchModal />
     </div>
   );

@@ -39,11 +39,11 @@ export default function CyberfictionScrollPage() {
         ? import.meta.env.BASE_URL
         : `${import.meta.env.BASE_URL}/`;
       const num = String(index + 1).padStart(4, "0");
-      return `${base}male${num}.png`;
+      return `${base}cyberfiction/male${num}.png`;
     };
 
     const render = () => {
-      const frame = Math.round(imageSeq.frame);
+      const frame = Math.max(0, Math.min(frameCount - 1, Math.round(imageSeq.frame)));
       const img = images[frame];
       if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -72,26 +72,31 @@ export default function CyberfictionScrollPage() {
 
     // Preload Images
     let loadedCount = 0;
+    let isDisposed = false;
     for (let i = 0; i < frameCount; i++) {
       const img = new Image();
       img.src = getFileUrl(i);
       img.onload = () => {
+        if (isDisposed) return;
         loadedCount++;
         setLoadProgress(Math.round((loadedCount / frameCount) * 100));
-        if (loadedCount === 1) render();
-        if (loadedCount >= 30) setIsLoaded(true);
+        if (i === 0 || Math.round(imageSeq.frame) === i) {
+          render();
+        }
+        if (loadedCount >= 20 || i === 0) setIsLoaded(true);
       };
       img.onerror = () => {
-        // Fallback to cyberfiction/ folder if maleXXXX was placed inside cyberfiction/
+        if (isDisposed || img.dataset.retried) return;
+        img.dataset.retried = "1";
         const base = import.meta.env.BASE_URL.endsWith("/")
           ? import.meta.env.BASE_URL
           : `${import.meta.env.BASE_URL}/`;
-        img.src = `${base}cyberfiction/male${String(i + 1).padStart(4, "0")}.png`;
+        img.src = `${base}male${String(i + 1).padStart(4, "0")}.png`;
       };
       images.push(img);
     }
 
-    // ScrollTrigger: Scrub Canvas animation through the entire length of #main
+    // ScrollTrigger: Scrub Canvas animation through the entire length of #cyber-main
     const scrubTrigger = gsap.to(imageSeq, {
       frame: frameCount - 1,
       snap: "frame",
@@ -105,30 +110,24 @@ export default function CyberfictionScrollPage() {
       },
     });
 
-    // Pinned Sections for each page
-    const p1Trigger = ScrollTrigger.create({
-      trigger: "#cyber-page1",
-      start: "top top",
-      end: "bottom top",
-      pin: true,
-      pinSpacing: false,
-    });
-
-    const p2Trigger = ScrollTrigger.create({
-      trigger: "#cyber-page2",
-      start: "top top",
-      end: "bottom top",
-      pin: true,
-      pinSpacing: false,
-    });
-
-    const p3Trigger = ScrollTrigger.create({
-      trigger: "#cyber-page3",
-      start: "top top",
-      end: "bottom top",
-      pin: true,
-      pinSpacing: false,
-    });
+    // Subtle fade-in for each section without overlapping pinned text
+    const sectionTweens = ["#cyber-page1", "#cyber-page2", "#cyber-page3"].map((sel) =>
+      gsap.fromTo(
+        `${sel} > div`,
+        { opacity: 0.2, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: sel,
+            start: "top 75%",
+            end: "top 25%",
+            scrub: true,
+          },
+        }
+      )
+    );
 
     const handleResize = () => {
       resizeCanvas();
@@ -139,11 +138,10 @@ export default function CyberfictionScrollPage() {
     window.addEventListener("resize", handleResize);
 
     return () => {
+      isDisposed = true;
       window.removeEventListener("resize", handleResize);
       scrubTrigger.kill();
-      p1Trigger.kill();
-      p2Trigger.kill();
-      p3Trigger.kill();
+      sectionTweens.forEach((tw) => tw.kill());
       ScrollTrigger.getAll().forEach((t) => t.kill());
     };
   }, []);
@@ -155,13 +153,23 @@ export default function CyberfictionScrollPage() {
         <h3>
           <b>CYBER</b>FICTION*
         </h3>
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          title="Return to Loreverse Home"
-        >
-          ← BACK TO LOREVERSE
-        </button>
+        <div className="cyber-nav-actions">
+          <button
+            type="button"
+            className="cyber-nav-btn-secondary"
+            onClick={() => navigate("/cyberfiction")}
+            title="Return to Cyberfiction Hub"
+          >
+            ← CYBERFICTION HUB
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            title="Return to Fandomverse Home"
+          >
+            HOME
+          </button>
+        </div>
       </nav>
 
       {/* Loading Bar if assets are still loading */}

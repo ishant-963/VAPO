@@ -7,53 +7,70 @@ import "./CyberfictionSection.css";
 export default function CyberfictionSection() {
   const canvasRef = useRef(null);
   const cardRef = useRef(null);
+  const frameCacheRef = useRef(new Map());
   const [currentFrame, setCurrentFrame] = useState(1);
   const cyberWorks = contentService.getCyberfictionMedia().slice(0, 3);
 
-  // Mini canvas frame scrubber for the preview card
+  // Mini canvas frame scrubber for the preview card with frame cache
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let isMounted = true;
-    const img = new Image();
+    let isActive = true;
+    const base = import.meta.env.BASE_URL.endsWith("/")
+      ? import.meta.env.BASE_URL
+      : `${import.meta.env.BASE_URL}/`;
 
-    const renderFrame = (idx) => {
-      const padded = String(Math.max(1, Math.min(300, idx))).padStart(4, "0");
-      img.src = `${import.meta.env.BASE_URL}cyberfiction/male${padded}.png`;
-      img.onload = () => {
-        if (!isMounted) return;
-        canvas.width = canvas.offsetWidth * window.devicePixelRatio || 500;
-        canvas.height = canvas.offsetHeight * window.devicePixelRatio || 400;
+    const drawImageToCanvas = (img) => {
+      if (!isActive || !img.complete || img.naturalWidth === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.offsetWidth * dpr || 500;
+      const h = canvas.offsetHeight * dpr || 400;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
 
-        const hRatio = canvas.width / img.width;
-        const vRatio = canvas.height / img.height;
-        const ratio = Math.min(hRatio, vRatio);
+      const hRatio = canvas.width / img.width;
+      const vRatio = canvas.height / img.height;
+      const ratio = Math.min(hRatio, vRatio);
 
-        const centerShiftX = (canvas.width - img.width * ratio) / 2;
-        const centerShiftY = (canvas.height - img.height * ratio) / 2;
+      const centerShiftX = (canvas.width - img.width * ratio) / 2;
+      const centerShiftY = (canvas.height - img.height * ratio) / 2;
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(
-          img,
-          0,
-          0,
-          img.width,
-          img.height,
-          centerShiftX,
-          centerShiftY,
-          img.width * ratio,
-          img.height * ratio
-        );
-      };
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        img.width,
+        img.height,
+        centerShiftX,
+        centerShiftY,
+        img.width * ratio,
+        img.height * ratio
+      );
     };
 
-    renderFrame(currentFrame);
+    const clamped = Math.max(1, Math.min(300, currentFrame));
+    const padded = String(clamped).padStart(4, "0");
+    const cached = frameCacheRef.current.get(clamped);
+
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      drawImageToCanvas(cached);
+    } else {
+      const img = cached || new Image();
+      if (!cached) {
+        img.src = `${base}cyberfiction/male${padded}.png`;
+        frameCacheRef.current.set(clamped, img);
+      }
+      img.onload = () => drawImageToCanvas(img);
+    }
 
     return () => {
-      isMounted = false;
+      isActive = false;
     };
   }, [currentFrame]);
 

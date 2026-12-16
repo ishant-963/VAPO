@@ -56,7 +56,7 @@ export default function Footer() {
         <div className="footer-divider" />
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} {siteConfig.name}. Designed with curatorial white & gold precision.</p>
+          <p>© {new Date().getFullYear()} {siteConfig.name}.</p>
           <div className="footer-bottom-links">
             <Link to="/about" className="footer-nav-link">Documentation & Attributions</Link>
             <Link to="/library" className="footer-nav-link">Saved Items</Link>

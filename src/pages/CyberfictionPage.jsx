@@ -43,8 +43,11 @@ export default function CyberfictionPage() {
     const img = new Image();
 
     const renderPreviewFrame = (idx) => {
+      const base = import.meta.env.BASE_URL.endsWith("/")
+        ? import.meta.env.BASE_URL
+        : `${import.meta.env.BASE_URL}/`;
       const padded = String(Math.max(1, Math.min(300, idx))).padStart(4, "0");
-      img.src = `${import.meta.env.BASE_URL}cyberfiction/male${padded}.png`;
+      img.src = `${base}cyberfiction/male${padded}.png`;
       img.onload = () => {
         if (!isMounted) return;
         canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1) || 600;
@@ -307,6 +310,7 @@ export default function CyberfictionPage() {
                     alt={media.title}
                     className="cyber-work-image"
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                   />
                   <span className="cyber-work-tag">Cyberfiction</span>
                 </div>
@@ -409,13 +413,13 @@ export default function CyberfictionPage() {
             </div>
 
             <div className="cyber-metric-card">
-              <div className="cyber-metric-value">5+</div>
+              <div className="cyber-metric-value">{contentService.getAllUniverses().length}+</div>
               <div className="cyber-metric-label">Linked Universes</div>
-              <p className="cyber-metric-sub">From Cyberfiction Web3 to Solo Leveling</p>
+              <p className="cyber-metric-sub">From Cyberfiction Web3 to Reverend Insanity & LOTM</p>
             </div>
 
             <div className="cyber-metric-card">
-              <div className="cyber-metric-value">12+</div>
+              <div className="cyber-metric-value">{contentService.getAllCharacters().length}+</div>
               <div className="cyber-metric-label">Codex Biographies</div>
               <p className="cyber-metric-sub">Interactive 3D models and power stats</p>
             </div>
