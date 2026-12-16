@@ -52,7 +52,7 @@ export default function AboutPage() {
         </div>
 
         <div className="about-card">
-          <h3 className="about-card-title">Interactive 3D Codex</h3>
+          <h3 className="about-card-title">Interactive 3D Code</h3>
           <p className="about-card-text">
             Supported character codices feature interactive 3D models (.glb) with auto-spin, full orbit controls, zoom inspection, and cinematic visual archive slides.
           </p>
