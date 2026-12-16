@@ -12,7 +12,7 @@ import React, { createContext, useContext, useReducer, useCallback, useState } f
  * =============================================================================
  */
 
-// =============================================================================
+// =======================================================================
 // SECTION 1: GLOBAL SITE CONFIGURATION (siteConfig)
 // What this does:
 //   • Defines the website's name, tagline, description, and editorial metadata.
@@ -32,7 +32,7 @@ export const siteConfig = {
   "tagline": "The Multi-Universe Wiki & Entertainment Discovery Archive",
   "description": "An interconnected encyclopedia uniting cinematic universes, anime, manga, novels, and fictional lore.",
   "author": "Loreverse Editorial Board",
-  
+
   "navigation": [
     {
       "label": "Explore",
@@ -67,24 +67,24 @@ export const siteConfig = {
       "path": "/library"
     }
   ],
-// =============================================================================
-// 
-// ─────────────────────────────────────────────────────────────────────────────
-// This array defines all the storytelling mediums supported across the app.
-// It powers the category portal grids, navigation links, and filter pills.
-//
-// EACH PROPERTY IN A MEDIA CATEGORY:
-//   • "id":    The unique format code (e.g. "movie", "series", "anime", "manga",
-//              "manhwa", "novel", "cyberfiction").
-//              CRITICAL: This matches `media.type` in `mediaData` so the code
-//              can filter works by medium: mediaData.filter(m => m.type === cat.id).
-//   • "label": The user-facing display name shown on page titles and buttons
-//              (e.g., "TV Series", "Manhwa", "Webnovels").
-//   • "path":  The browser URL route where this category lives (e.g., "/movies",
-//              "/anime"), configured in router.jsx and loaded by MediaDiscoveryPage.
-//   • "icon":  The icon name corresponding to an SVG component in icons.jsx
-//              (e.g., "Film", "Tv", "Sparkles", "BookOpen", "Layers", "Scroll").
-// =============================================================================
+  // =============================================================================
+  // 
+  // ─────────────────────────────────────────────────────────────────────────────
+  // This array defines all the storytelling mediums supported across the app.
+  // It powers the category portal grids, navigation links, and filter pills.
+  //
+  // EACH PROPERTY IN A MEDIA CATEGORY:
+  //   • "id":    The unique format code (e.g. "movie", "series", "anime", "manga",
+  //              "manhwa", "novel", "cyberfiction").
+  //              CRITICAL: This matches `media.type` in `mediaData` so the code
+  //              can filter works by medium: mediaData.filter(m => m.type === cat.id).
+  //   • "label": The user-facing display name shown on page titles and buttons
+  //              (e.g., "TV Series", "Manhwa", "Webnovels").
+  //   • "path":  The browser URL route where this category lives (e.g., "/movies",
+  //              "/anime"), configured in router.jsx and loaded by MediaDiscoveryPage.
+  //   • "icon":  The icon name corresponding to an SVG component in icons.jsx
+  //              (e.g., "Film", "Tv", "Sparkles", "BookOpen", "Layers", "Scroll").
+  // =============================================================================
   "mediaCategories": [
     {
       "id": "movie",
@@ -2581,10 +2581,10 @@ const defaultLibraryValue = {
   items: [],
   isInLibrary: () => false,
   getItemStatus: () => null,
-  addItem: () => {},
-  removeItem: () => {},
-  updateStatus: () => {},
-  clearLibrary: () => {}
+  addItem: () => { },
+  removeItem: () => { },
+  updateStatus: () => { },
+  clearLibrary: () => { }
 };
 
 // Step 4: Custom hook — components call this to read library state safely
@@ -2617,8 +2617,8 @@ export function SearchProvider({ children }) {
 
 const defaultSearchValue = {
   isModalOpen: false,
-  openModal: () => {},
-  closeModal: () => {}
+  openModal: () => { },
+  closeModal: () => { }
 };
 
 // Custom hook — components call this to open/close search safely
